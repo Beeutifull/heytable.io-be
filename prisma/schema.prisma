@@ -1,0 +1,97 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Restaurant {
+  id           String   @id @default(uuid())
+  name         String
+  slug         String   @unique
+  email        String   @unique
+  passwordHash String   @map("password_hash")
+  isActive     Boolean  @default(true) @map("is_active")
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  menuItems   MenuItem[]
+  tables      Table[]
+  orders      Order[]
+  waiterCalls WaiterCall[]
+
+  @@map("restaurants")
+}
+
+model MenuItem {
+  id           String   @id @default(uuid())
+  restaurantId String   @map("restaurant_id")
+  name         String
+  price        Int // u dinarima
+  aliases      Json     @default("[]") // ["kapucino", "cappuccino"]
+  modifiers    Json     @default("[]") // ["veliki", "bez šećera"]
+  isAvailable  Boolean  @default(true) @map("is_available")
+  sortOrder    Int      @default(0) @map("sort_order")
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  restaurant Restaurant @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
+
+  @@index([restaurantId])
+  @@map("menu_items")
+}
+
+model Table {
+  id           String   @id @default(uuid())
+  restaurantId String   @map("restaurant_id")
+  tableNumber  String   @map("table_number")
+  token        String   @unique // nanoid(12)
+  isActive     Boolean  @default(true) @map("is_active")
+  createdAt    DateTime @default(now()) @map("created_at")
+
+  restaurant  Restaurant   @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
+  orders      Order[]
+  waiterCalls WaiterCall[]
+
+  @@unique([restaurantId, tableNumber])
+  @@index([token])
+  @@map("tables")
+}
+
+model Order {
+  id           String    @id @default(uuid())
+  restaurantId String    @map("restaurant_id")
+  tableId      String?   @map("table_id")
+  items        Json // [{name, quantity, price, note}]
+  transcript   String?
+  total        Int
+  status       String    @default("pending") // pending, confirmed, preparing, completed, cancelled
+  createdAt    DateTime  @default(now()) @map("created_at")
+  confirmedAt  DateTime? @map("confirmed_at")
+  completedAt  DateTime? @map("completed_at")
+
+  restaurant Restaurant @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
+  table      Table?     @relation(fields: [tableId], references: [id], onDelete: SetNull)
+
+  @@index([restaurantId, status])
+  @@index([createdAt(sort: Desc)])
+  @@map("orders")
+}
+
+model WaiterCall {
+  id             String    @id @default(uuid())
+  restaurantId   String    @map("restaurant_id")
+  tableId        String?   @map("table_id")
+  message        String?
+  status         String    @default("pending") // pending, acknowledged
+  createdAt      DateTime  @default(now()) @map("created_at")
+  acknowledgedAt DateTime? @map("acknowledged_at")
+
+  restaurant Restaurant @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
+  table      Table?     @relation(fields: [tableId], references: [id], onDelete: SetNull)
+
+  @@index([restaurantId, status])
+  @@map("waiter_calls")
+}
