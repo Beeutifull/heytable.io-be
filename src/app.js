@@ -8,6 +8,11 @@ const logger = require('./utils/logger');
 
 const app = express();
 
+// Trust proxy (required for rate limiting behind Traefik/Coolify)
+if (env.isProd) {
+  app.set('trust proxy', 1);
+}
+
 // Security middleware
 app.use(helmet());
 app.use(
