@@ -5,9 +5,10 @@ const initiateRegisterSchema = z.object({
   body: z.object({
     name: z
       .string()
+      .trim()
       .min(2, 'Restaurant name must be at least 2 characters')
       .max(100, 'Restaurant name must be less than 100 characters'),
-    email: z.string().email('Invalid email address')
+    email: z.string().trim().toLowerCase().email('Invalid email address')
   }),
   query: z.object({}).optional(),
   params: z.object({}).optional()
@@ -37,7 +38,7 @@ const verifyTokenSchema = z.object({
 
 const loginSchema = z.object({
   body: z.object({
-    email: z.string().email('Invalid email address'),
+    email: z.string().trim().toLowerCase().email('Invalid email address'),
     password: z.string().min(1, 'Password is required')
   }),
   query: z.object({}).optional(),

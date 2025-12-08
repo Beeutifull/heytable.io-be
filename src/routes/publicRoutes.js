@@ -4,6 +4,13 @@ const path = require('path');
 const router = express.Router();
 const publicController = require('../controllers/publicController');
 const { publicLimiter } = require('../middleware/rateLimit');
+const validate = require('../middleware/validate');
+const {
+  getTableInfoSchema,
+  createOrderSchema,
+  callWaiterSchema,
+  parseOrderSchema
+} = require('../validators/publicValidator');
 
 // Multer konfiguracija za audio upload
 const storage = multer.diskStorage({
@@ -41,11 +48,21 @@ const upload = multer({
   }
 });
 
-// Javni endpointi sa rate limitingom
-router.get('/:token', publicLimiter, publicController.getTableInfo);
-router.post('/:token/order', publicLimiter, publicController.createOrder);
-router.post('/:token/call', publicLimiter, publicController.callWaiter);
-router.post('/:token/parse', publicLimiter, publicController.parseOrder);
+// Javni endpointi sa rate limitingom i validacijom
+router.get('/:token', publicLimiter, validate(getTableInfoSchema), publicController.getTableInfo);
+router.post(
+  '/:token/order',
+  publicLimiter,
+  validate(createOrderSchema),
+  publicController.createOrder
+);
+router.post('/:token/call', publicLimiter, validate(callWaiterSchema), publicController.callWaiter);
+router.post(
+  '/:token/parse',
+  publicLimiter,
+  validate(parseOrderSchema),
+  publicController.parseOrder
+);
 
 // Transkripcija audio fajla
 router.post('/transcribe', publicLimiter, upload.single('audio'), publicController.transcribe);

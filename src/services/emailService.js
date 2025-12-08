@@ -1,6 +1,7 @@
 const { Resend } = require('resend');
 const env = require('../config/env');
 const logger = require('../utils/logger');
+const { AppError, ErrorCodes } = require('../utils/AppError');
 
 // Initialize Resend only if API key is provided
 const resend = env.resend.apiKey ? new Resend(env.resend.apiKey) : null;
@@ -33,7 +34,25 @@ const emailService = {
       return { success: true, id: response.id };
     } catch (error) {
       logger.error('Failed to send verification email', { to, error: error.message });
-      throw error;
+
+      // Handle specific Resend errors
+      if (error.statusCode === 429) {
+        throw new AppError(
+          'Email service is busy. Please try again in a few minutes.',
+          503,
+          ErrorCodes.EMAIL_SERVICE_ERROR
+        );
+      }
+
+      if (error.statusCode === 422) {
+        throw new AppError('Invalid email address provided', 400, ErrorCodes.INVALID_INPUT);
+      }
+
+      throw new AppError(
+        'Failed to send verification email. Please try again.',
+        500,
+        ErrorCodes.EMAIL_SERVICE_ERROR
+      );
     }
   }
 };

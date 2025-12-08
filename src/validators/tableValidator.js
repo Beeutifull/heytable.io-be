@@ -4,6 +4,7 @@ const createTableSchema = z.object({
   body: z.object({
     tableNumber: z
       .string()
+      .trim()
       .min(1, 'Table number is required')
       .max(20, 'Table number must be less than 20 characters')
   }),
@@ -15,6 +16,7 @@ const updateTableSchema = z.object({
   body: z.object({
     tableNumber: z
       .string()
+      .trim()
       .min(1, 'Table number is required')
       .max(20, 'Table number must be less than 20 characters')
       .optional(),

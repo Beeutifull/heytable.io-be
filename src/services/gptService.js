@@ -2,6 +2,7 @@ const OpenAI = require('openai');
 const env = require('../config/env');
 const { buildSystemPrompt } = require('../prompts/orderParser');
 const logger = require('../utils/logger');
+const { AppError, ErrorCodes } = require('../utils/AppError');
 
 const openai = new OpenAI({
   apiKey: env.openai.apiKey
@@ -22,7 +23,17 @@ const gptService = {
         temperature: 0.1 // Niska temperatura za konzistentnost
       });
 
-      const result = JSON.parse(response.choices[0].message.content);
+      let result;
+      try {
+        result = JSON.parse(response.choices[0].message.content);
+      } catch {
+        logger.error('Failed to parse GPT response as JSON');
+        throw new AppError(
+          'Failed to process order. Please try again.',
+          500,
+          ErrorCodes.ORDER_PARSING_ERROR
+        );
+      }
 
       logger.info(`GPT parsing result: ${JSON.stringify(result)}`);
 
@@ -39,8 +50,27 @@ const gptService = {
         error: result.greska || null
       };
     } catch (err) {
+      // If already an AppError, just re-throw
+      if (err instanceof AppError) {
+        throw err;
+      }
+
       logger.error('GPT parsing error:', err);
-      throw err;
+
+      // Handle specific OpenAI API errors
+      if (err.status === 429) {
+        throw new AppError(
+          'Service temporarily unavailable, please try again',
+          503,
+          ErrorCodes.AI_SERVICE_ERROR
+        );
+      }
+
+      throw new AppError(
+        'Failed to process order. Please try again.',
+        500,
+        ErrorCodes.ORDER_PARSING_ERROR
+      );
     }
   }
 };
