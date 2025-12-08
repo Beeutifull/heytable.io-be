@@ -45,6 +45,11 @@ const tableController = {
     res.setHeader('Content-Type', 'application/pdf');
     res.setHeader('Content-Disposition', 'attachment; filename="qr-codes.pdf"');
     return res.send(pdfBuffer);
+  }),
+
+  bulkImport: asyncHandler(async (req, res) => {
+    const result = await tableService.bulkImport(req.user.restaurantId, req.body.tables);
+    return created(res, result);
   })
 };
 

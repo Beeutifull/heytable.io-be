@@ -67,6 +67,21 @@ const tableRepository = {
 
     const count = await prisma.table.count({ where });
     return count > 0;
+  },
+
+  async createMany(tables) {
+    return prisma.table.createMany({
+      data: tables,
+      skipDuplicates: true
+    });
+  },
+
+  async getExistingTableNumbers(restaurantId) {
+    const tables = await prisma.table.findMany({
+      where: { restaurantId },
+      select: { tableNumber: true }
+    });
+    return new Set(tables.map((t) => t.tableNumber));
   }
 };
 

@@ -6,7 +6,8 @@ const validate = require('../middleware/validate');
 const {
   createTableSchema,
   updateTableSchema,
-  tableIdSchema
+  tableIdSchema,
+  bulkImportTablesSchema
 } = require('../validators/tableValidator');
 
 // Sve rute zahtevaju autentifikaciju
@@ -14,6 +15,7 @@ router.use(authenticate);
 
 router.get('/', tableController.getAll);
 router.post('/', validate(createTableSchema), tableController.create);
+router.post('/import', validate(bulkImportTablesSchema), tableController.bulkImport);
 router.put('/:id', validate(updateTableSchema), tableController.update);
 router.delete('/:id', validate(tableIdSchema), tableController.delete);
 router.post('/:id/reset-token', validate(tableIdSchema), tableController.resetToken);

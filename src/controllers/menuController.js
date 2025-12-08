@@ -26,6 +26,11 @@ const menuController = {
   toggleAvailability: asyncHandler(async (req, res) => {
     const item = await menuService.toggleAvailability(req.user.restaurantId, req.params.id);
     return success(res, item);
+  }),
+
+  bulkImport: asyncHandler(async (req, res) => {
+    const result = await menuService.bulkImport(req.user.restaurantId, req.body.items);
+    return created(res, result);
   })
 };
 

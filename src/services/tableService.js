@@ -103,6 +103,39 @@ const tableService = {
     const pdfBuffer = await generateQRCodesPDF(tables, restaurant.name);
 
     return pdfBuffer;
+  },
+
+  async bulkImport(restaurantId, tables) {
+    // Dohvati postojeće brojeve stolova
+    const existingNumbers = await tableRepository.getExistingTableNumbers(restaurantId);
+
+    // Filtriraj duplikate
+    const newTables = tables.filter((t) => !existingNumbers.has(t.tableNumber));
+    const skipped = tables.length - newTables.length;
+
+    if (newTables.length === 0) {
+      return {
+        imported: 0,
+        skipped,
+        message: 'All table numbers already exist'
+      };
+    }
+
+    // Pripremi podatke sa generisanim tokenima
+    const tablesToCreate = newTables.map((t) => ({
+      restaurantId,
+      tableNumber: t.tableNumber,
+      isActive: t.isActive !== false,
+      token: generateTableToken()
+    }));
+
+    // Kreiraj stolove
+    const result = await tableRepository.createMany(tablesToCreate);
+
+    return {
+      imported: result.count,
+      skipped
+    };
   }
 };
 

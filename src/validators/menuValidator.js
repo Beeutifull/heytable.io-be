@@ -45,8 +45,33 @@ const menuItemIdSchema = z.object({
   })
 });
 
+const importMenuItemSchema = z.object({
+  name: z
+    .string()
+    .trim()
+    .min(1, 'Name is required')
+    .max(100, 'Name must be less than 100 characters'),
+  price: z.number().int('Price must be an integer').min(0, 'Price must be positive'),
+  categoryName: z.string().trim().max(50).optional(),
+  aliases: z.array(z.string().trim()).optional().default([]),
+  modifiers: z.array(z.string().trim()).optional().default([]),
+  isAvailable: z.boolean().optional().default(true)
+});
+
+const bulkImportMenuSchema = z.object({
+  body: z.object({
+    items: z
+      .array(importMenuItemSchema)
+      .min(1, 'At least one menu item is required')
+      .max(500, 'Maximum 500 items per import')
+  }),
+  query: z.object({}).optional(),
+  params: z.object({}).optional()
+});
+
 module.exports = {
   createMenuItemSchema,
   updateMenuItemSchema,
-  menuItemIdSchema
+  menuItemIdSchema,
+  bulkImportMenuSchema
 };

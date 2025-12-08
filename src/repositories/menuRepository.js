@@ -44,6 +44,21 @@ const menuRepository = {
       where: { id },
       data: { isAvailable }
     });
+  },
+
+  async createMany(items) {
+    return prisma.menuItem.createMany({
+      data: items,
+      skipDuplicates: true
+    });
+  },
+
+  async getMaxSortOrder(restaurantId) {
+    const result = await prisma.menuItem.aggregate({
+      where: { restaurantId },
+      _max: { sortOrder: true }
+    });
+    return result._max.sortOrder || 0;
   }
 };
 
