@@ -4,10 +4,7 @@ const menuRepository = {
   async findAllByRestaurant(restaurantId) {
     return prisma.menuItem.findMany({
       where: { restaurantId },
-      orderBy: [
-        { sortOrder: 'asc' },
-        { name: 'asc' }
-      ]
+      orderBy: [{ sortOrder: 'asc' }, { name: 'asc' }]
     });
   },
 

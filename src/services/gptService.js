@@ -28,7 +28,7 @@ const gptService = {
 
       // Transformiši u engleski format za konzistentnost
       return {
-        items: (result.stavke || []).map(item => ({
+        items: (result.stavke || []).map((item) => ({
           id: item.id,
           name: item.naziv,
           quantity: item.kolicina,

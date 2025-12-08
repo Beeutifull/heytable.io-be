@@ -3,7 +3,9 @@ const { z } = require('zod');
 const orderStatusSchema = z.object({
   body: z.object({
     status: z.enum(['confirmed', 'preparing', 'completed', 'cancelled'], {
-      errorMap: () => ({ message: 'Invalid status. Must be: confirmed, preparing, completed, or cancelled' })
+      errorMap: () => ({
+        message: 'Invalid status. Must be: confirmed, preparing, completed, or cancelled'
+      })
     })
   }),
   query: z.object({}).optional(),

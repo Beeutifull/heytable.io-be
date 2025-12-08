@@ -35,9 +35,7 @@ const orderService = {
     const allowedTransitions = validTransitions[order.status] || [];
 
     if (!allowedTransitions.includes(newStatus)) {
-      throw AppError.badRequest(
-        `Cannot change status from '${order.status}' to '${newStatus}'`
-      );
+      throw AppError.badRequest(`Cannot change status from '${order.status}' to '${newStatus}'`);
     }
 
     return orderRepository.updateStatus(orderId, newStatus);
@@ -46,7 +44,7 @@ const orderService = {
   async createOrder(restaurantId, tableId, { items, transcript, total }) {
     // Proveri total na backendu
     const calculatedTotal = items.reduce((sum, item) => {
-      return sum + (item.price * item.quantity);
+      return sum + item.price * item.quantity;
     }, 0);
 
     if (calculatedTotal !== total) {

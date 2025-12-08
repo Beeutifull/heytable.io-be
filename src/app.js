@@ -10,19 +10,21 @@ const app = express();
 
 // Security middleware
 app.use(helmet());
-app.use(cors({
-  origin: function(origin, callback) {
-    // Dozvoli sve lokalne portove u development modu
-    if (!origin || env.isDev || origin.startsWith('http://localhost')) {
-      callback(null, true);
-    } else if (origin === env.urls.frontend) {
-      callback(null, true);
-    } else {
-      callback(new Error('Not allowed by CORS'));
-    }
-  },
-  credentials: true
-}));
+app.use(
+  cors({
+    origin(origin, callback) {
+      // Dozvoli sve lokalne portove u development modu
+      if (!origin || env.isDev || origin.startsWith('http://localhost')) {
+        callback(null, true);
+      } else if (origin === env.urls.frontend) {
+        callback(null, true);
+      } else {
+        callback(new Error('Not allowed by CORS'));
+      }
+    },
+    credentials: true
+  })
+);
 
 // Rate limiting
 app.use(generalLimiter);

@@ -14,11 +14,7 @@ const menuController = {
   }),
 
   update: asyncHandler(async (req, res) => {
-    const item = await menuService.update(
-      req.user.restaurantId,
-      req.params.id,
-      req.body
-    );
+    const item = await menuService.update(req.user.restaurantId, req.params.id, req.body);
     return success(res, item);
   }),
 
@@ -28,10 +24,7 @@ const menuController = {
   }),
 
   toggleAvailability: asyncHandler(async (req, res) => {
-    const item = await menuService.toggleAvailability(
-      req.user.restaurantId,
-      req.params.id
-    );
+    const item = await menuService.toggleAvailability(req.user.restaurantId, req.params.id);
     return success(res, item);
   })
 };

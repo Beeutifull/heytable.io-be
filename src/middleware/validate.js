@@ -10,7 +10,7 @@ const validate = (schema) => (req, res, next) => {
 
     if (!result.success) {
       const message = result.error.errors
-        .map(e => `${e.path.slice(1).join('.')}: ${e.message}`)
+        .map((e) => `${e.path.slice(1).join('.')}: ${e.message}`)
         .join(', ');
       throw new AppError(message, 400, ErrorCodes.VALIDATION_ERROR);
     }

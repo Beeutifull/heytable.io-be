@@ -2,12 +2,8 @@ const { z } = require('zod');
 
 const createMenuItemSchema = z.object({
   body: z.object({
-    name: z.string()
-      .min(1, 'Name is required')
-      .max(100, 'Name must be less than 100 characters'),
-    price: z.number()
-      .int('Price must be an integer')
-      .min(0, 'Price must be positive'),
+    name: z.string().min(1, 'Name is required').max(100, 'Name must be less than 100 characters'),
+    price: z.number().int('Price must be an integer').min(0, 'Price must be positive'),
     aliases: z.array(z.string()).optional().default([]),
     modifiers: z.array(z.string()).optional().default([]),
     isAvailable: z.boolean().optional().default(true),
@@ -19,14 +15,12 @@ const createMenuItemSchema = z.object({
 
 const updateMenuItemSchema = z.object({
   body: z.object({
-    name: z.string()
+    name: z
+      .string()
       .min(1, 'Name is required')
       .max(100, 'Name must be less than 100 characters')
       .optional(),
-    price: z.number()
-      .int('Price must be an integer')
-      .min(0, 'Price must be positive')
-      .optional(),
+    price: z.number().int('Price must be an integer').min(0, 'Price must be positive').optional(),
     aliases: z.array(z.string()).optional(),
     modifiers: z.array(z.string()).optional(),
     isAvailable: z.boolean().optional(),

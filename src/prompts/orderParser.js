@@ -1,5 +1,5 @@
 const buildSystemPrompt = (menuItems) => {
-  const menuJson = menuItems.map(item => ({
+  const menuJson = menuItems.map((item) => ({
     id: item.id,
     naziv: item.name,
     aliases: item.aliases || [],

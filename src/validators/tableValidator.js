@@ -2,7 +2,8 @@ const { z } = require('zod');
 
 const createTableSchema = z.object({
   body: z.object({
-    tableNumber: z.string()
+    tableNumber: z
+      .string()
       .min(1, 'Table number is required')
       .max(20, 'Table number must be less than 20 characters')
   }),
@@ -12,7 +13,8 @@ const createTableSchema = z.object({
 
 const updateTableSchema = z.object({
   body: z.object({
-    tableNumber: z.string()
+    tableNumber: z
+      .string()
       .min(1, 'Table number is required')
       .max(20, 'Table number must be less than 20 characters')
       .optional(),

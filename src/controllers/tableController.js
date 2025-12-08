@@ -14,11 +14,7 @@ const tableController = {
   }),
 
   update: asyncHandler(async (req, res) => {
-    const table = await tableService.update(
-      req.user.restaurantId,
-      req.params.id,
-      req.body
-    );
+    const table = await tableService.update(req.user.restaurantId, req.params.id, req.body);
     return success(res, table);
   }),
 
@@ -28,10 +24,7 @@ const tableController = {
   }),
 
   resetToken: asyncHandler(async (req, res) => {
-    const table = await tableService.resetToken(
-      req.user.restaurantId,
-      req.params.id
-    );
+    const table = await tableService.resetToken(req.user.restaurantId, req.params.id);
     return success(res, table);
   }),
 

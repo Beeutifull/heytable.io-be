@@ -30,10 +30,7 @@ const orderController = {
   }),
 
   acknowledgeCall: asyncHandler(async (req, res) => {
-    const call = await waiterCallService.acknowledge(
-      req.user.restaurantId,
-      req.params.id
-    );
+    const call = await waiterCallService.acknowledge(req.user.restaurantId, req.params.id);
 
     // Emituj WebSocket event
     const io = req.app.get('io');

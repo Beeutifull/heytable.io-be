@@ -31,7 +31,7 @@ const publicController = {
     const menuItems = await menuRepository.findAllByRestaurant(table.restaurantId);
 
     // Filtriraj samo dostupne stavke
-    const availableItems = menuItems.filter(item => item.isAvailable);
+    const availableItems = menuItems.filter((item) => item.isAvailable);
 
     return success(res, {
       table: {
@@ -42,7 +42,7 @@ const publicController = {
         name: table.restaurant.name,
         slug: table.restaurant.slug
       },
-      menu: availableItems.map(item => ({
+      menu: availableItems.map((item) => ({
         id: item.id,
         name: item.name,
         price: item.price,
@@ -74,7 +74,7 @@ const publicController = {
 
     // Dohvati meni za validaciju cena
     const menuItems = await menuRepository.findAllByRestaurant(table.restaurantId);
-    const menuMap = new Map(menuItems.map(item => [item.id, item]));
+    const menuMap = new Map(menuItems.map((item) => [item.id, item]));
 
     // Validiraj svaku stavku i izračunaj ukupno
     let total = 0;
@@ -108,15 +108,11 @@ const publicController = {
     }
 
     // Kreiraj narudžbinu
-    const order = await orderService.createOrder(
-      table.restaurantId,
-      table.id,
-      {
-        items: validatedItems,
-        transcript: transcript || null,
-        total
-      }
-    );
+    const order = await orderService.createOrder(table.restaurantId, table.id, {
+      items: validatedItems,
+      transcript: transcript || null,
+      total
+    });
 
     // Emituj WebSocket event
     const io = req.app.get('io');
@@ -140,11 +136,7 @@ const publicController = {
       throw AppError.badRequest('Table or restaurant is not active');
     }
 
-    const call = await waiterCallService.create(
-      table.restaurantId,
-      table.id,
-      message || null
-    );
+    const call = await waiterCallService.create(table.restaurantId, table.id, message || null);
 
     // Emituj WebSocket event
     const io = req.app.get('io');
@@ -181,7 +173,7 @@ const publicController = {
 
     // Dohvati meni
     const menuItems = await menuRepository.findAllByRestaurant(table.restaurantId);
-    const availableItems = menuItems.filter(item => item.isAvailable);
+    const availableItems = menuItems.filter((item) => item.isAvailable);
 
     // Parsiraj pomoću GPT-a
     const parsed = await gptService.parseOrder(transcript, availableItems);

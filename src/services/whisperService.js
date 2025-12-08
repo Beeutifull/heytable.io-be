@@ -10,7 +10,7 @@ const openai = new OpenAI({
 const whisperService = {
   async transcribe(audioFilePath) {
     // Dodaj ekstenziju jer multer čuva bez nje
-    const newPath = audioFilePath + '.webm';
+    const newPath = `${audioFilePath}.webm`;
     fs.renameSync(audioFilePath, newPath);
 
     try {

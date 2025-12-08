@@ -3,11 +3,11 @@ const { z } = require('zod');
 // Inicijalna registracija - samo email i ime
 const initiateRegisterSchema = z.object({
   body: z.object({
-    name: z.string()
+    name: z
+      .string()
       .min(2, 'Restaurant name must be at least 2 characters')
       .max(100, 'Restaurant name must be less than 100 characters'),
-    email: z.string()
-      .email('Invalid email address')
+    email: z.string().email('Invalid email address')
   }),
   query: z.object({}).optional(),
   params: z.object({}).optional()
@@ -16,9 +16,9 @@ const initiateRegisterSchema = z.object({
 // Završetak registracije - token i password
 const completeRegisterSchema = z.object({
   body: z.object({
-    token: z.string()
-      .min(1, 'Token is required'),
-    password: z.string()
+    token: z.string().min(1, 'Token is required'),
+    password: z
+      .string()
       .min(8, 'Password must be at least 8 characters')
       .max(100, 'Password must be less than 100 characters')
   }),
@@ -37,10 +37,8 @@ const verifyTokenSchema = z.object({
 
 const loginSchema = z.object({
   body: z.object({
-    email: z.string()
-      .email('Invalid email address'),
-    password: z.string()
-      .min(1, 'Password is required')
+    email: z.string().email('Invalid email address'),
+    password: z.string().min(1, 'Password is required')
   }),
   query: z.object({}).optional(),
   params: z.object({}).optional()

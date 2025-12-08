@@ -26,9 +26,11 @@ const pendingRegistrationRepository = {
   },
 
   async deleteByEmail(email) {
-    return prisma.pendingRegistration.delete({
-      where: { email }
-    }).catch(() => null); // Ignore if not found
+    return prisma.pendingRegistration
+      .delete({
+        where: { email }
+      })
+      .catch(() => null); // Ignore if not found
   },
 
   async deleteExpired() {

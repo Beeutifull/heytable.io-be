@@ -27,7 +27,7 @@ const errorHandler = (err, req, res, next) => {
 
   // Zod validation greške
   if (err.name === 'ZodError') {
-    const message = err.errors.map(e => `${e.path.join('.')}: ${e.message}`).join(', ');
+    const message = err.errors.map((e) => `${e.path.join('.')}: ${e.message}`).join(', ');
     return error(res, message, 400, 'VALIDATION_ERROR');
   }
 
@@ -43,9 +43,7 @@ const errorHandler = (err, req, res, next) => {
   // Neočekivane greške - logguj i vrati generičku poruku
   logger.error('Unexpected error:', err);
 
-  const message = process.env.NODE_ENV === 'development'
-    ? err.message
-    : 'Internal server error';
+  const message = process.env.NODE_ENV === 'development' ? err.message : 'Internal server error';
 
   return error(res, message, 500, 'INTERNAL_ERROR');
 };

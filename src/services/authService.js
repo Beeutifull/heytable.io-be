@@ -21,7 +21,7 @@ const authService = {
 
     // Generiši slug
     let slug = generateSlug(name);
-    let slugExists = await restaurantRepository.existsBySlug(slug);
+    const slugExists = await restaurantRepository.existsBySlug(slug);
 
     // Ako slug postoji, dodaj random suffix
     if (slugExists) {
@@ -147,7 +147,11 @@ const authService = {
     if (new Date() > pending.expiresAt) {
       // Obriši isteklu registraciju
       await pendingRegistrationRepository.deleteByToken(token);
-      throw new AppError('Verification link has expired. Please register again.', 400, ErrorCodes.TOKEN_EXPIRED);
+      throw new AppError(
+        'Verification link has expired. Please register again.',
+        400,
+        ErrorCodes.TOKEN_EXPIRED
+      );
     }
 
     // Ponovo proveri da email nije zauzet (možda se neko registrovao u međuvremenu)
@@ -159,7 +163,7 @@ const authService = {
 
     // Generiši slug
     let slug = generateSlug(pending.name);
-    let slugExists = await restaurantRepository.existsBySlug(slug);
+    const slugExists = await restaurantRepository.existsBySlug(slug);
 
     if (slugExists) {
       slug = `${slug}-${Date.now().toString(36)}`;

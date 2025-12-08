@@ -1,4 +1,4 @@
-const { AppError, ErrorCodes } = require('../utils/AppError');
+const { AppError } = require('../utils/AppError');
 const waiterCallRepository = require('../repositories/waiterCallRepository');
 
 const waiterCallService = {

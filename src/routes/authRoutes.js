@@ -12,8 +12,18 @@ const {
 } = require('../validators/authValidator');
 
 // Registracija - dve faze
-router.post('/register', authLimiter, validate(initiateRegisterSchema), authController.initiateRegistration);
-router.post('/complete-registration', authLimiter, validate(completeRegisterSchema), authController.completeRegistration);
+router.post(
+  '/register',
+  authLimiter,
+  validate(initiateRegisterSchema),
+  authController.initiateRegistration
+);
+router.post(
+  '/complete-registration',
+  authLimiter,
+  validate(completeRegisterSchema),
+  authController.completeRegistration
+);
 router.get('/verify-token/:token', validate(verifyTokenSchema), authController.verifyToken);
 
 // Login

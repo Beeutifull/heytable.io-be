@@ -1,6 +1,6 @@
 const { AppError, ErrorCodes } = require('../utils/AppError');
 const { generateTableToken } = require('../utils/tokenGenerator');
-const { generateQRCode, generateQRCodeDataURL } = require('../utils/qrGenerator');
+const { generateQRCode } = require('../utils/qrGenerator');
 const { generateQRCodesPDF } = require('../utils/pdfGenerator');
 const tableRepository = require('../repositories/tableRepository');
 const restaurantRepository = require('../repositories/restaurantRepository');
