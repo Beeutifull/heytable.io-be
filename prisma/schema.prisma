@@ -95,3 +95,16 @@ model WaiterCall {
   @@index([restaurantId, status])
   @@map("waiter_calls")
 }
+
+model PendingRegistration {
+  id        String   @id @default(uuid())
+  email     String   @unique
+  name      String
+  token     String   @unique
+  expiresAt DateTime @map("expires_at")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@index([token])
+  @@index([expiresAt])
+  @@map("pending_registrations")
+}

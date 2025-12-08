@@ -4,10 +4,22 @@ const authController = require('../controllers/authController');
 const authenticate = require('../middleware/authenticate');
 const validate = require('../middleware/validate');
 const { authLimiter } = require('../middleware/rateLimit');
-const { registerSchema, loginSchema } = require('../validators/authValidator');
+const {
+  initiateRegisterSchema,
+  completeRegisterSchema,
+  verifyTokenSchema,
+  loginSchema
+} = require('../validators/authValidator');
 
-router.post('/register', authLimiter, validate(registerSchema), authController.register);
+// Registracija - dve faze
+router.post('/register', authLimiter, validate(initiateRegisterSchema), authController.initiateRegistration);
+router.post('/complete-registration', authLimiter, validate(completeRegisterSchema), authController.completeRegistration);
+router.get('/verify-token/:token', validate(verifyTokenSchema), authController.verifyToken);
+
+// Login
 router.post('/login', authLimiter, validate(loginSchema), authController.login);
+
+// Trenutni korisnik
 router.get('/me', authenticate, authController.me);
 
 module.exports = router;

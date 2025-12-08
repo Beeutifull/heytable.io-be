@@ -17,6 +17,14 @@ const env = {
     apiKey: process.env.OPENAI_API_KEY
   },
 
+  resend: {
+    apiKey: process.env.RESEND_API_KEY
+  },
+
+  email: {
+    from: process.env.EMAIL_FROM || 'HeyTable <noreply@heytable.io>'
+  },
+
   urls: {
     frontend: process.env.FRONTEND_URL || 'http://localhost:5173',
     app: process.env.APP_URL || 'http://localhost:3000'
