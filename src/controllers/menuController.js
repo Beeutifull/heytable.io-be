@@ -1,6 +1,8 @@
 const asyncHandler = require('../middleware/asyncHandler');
 const menuService = require('../services/menuService');
+const cloudinaryService = require('../services/cloudinaryService');
 const { success, created, noContent } = require('../utils/response');
+const { AppError } = require('../utils/AppError');
 
 const menuController = {
   getAll: asyncHandler(async (req, res) => {
@@ -31,6 +33,19 @@ const menuController = {
   bulkImport: asyncHandler(async (req, res) => {
     const result = await menuService.bulkImport(req.user.restaurantId, req.body.items);
     return created(res, result);
+  }),
+
+  uploadImage: asyncHandler(async (req, res) => {
+    if (!req.file) {
+      throw AppError.badRequest('No image file provided');
+    }
+
+    const result = await cloudinaryService.uploadImage(
+      req.file.buffer,
+      `menu-items/${req.user.restaurantId}`
+    );
+
+    return success(res, { imageUrl: result.url });
   })
 };
 

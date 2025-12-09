@@ -21,6 +21,12 @@ const env = {
     apiKey: process.env.RESEND_API_KEY
   },
 
+  cloudinary: {
+    cloudName: process.env.CLOUDINARY_CLOUD_NAME,
+    apiKey: process.env.CLOUDINARY_API_KEY,
+    apiSecret: process.env.CLOUDINARY_API_SECRET
+  },
+
   email: {
     from: process.env.EMAIL_FROM || 'HeyTable <noreply@heytable.io>'
   },

@@ -8,6 +8,7 @@ const createMenuItemSchema = z.object({
       .min(1, 'Name is required')
       .max(100, 'Name must be less than 100 characters'),
     price: z.number().int('Price must be an integer').min(0, 'Price must be positive'),
+    imageUrl: z.string().url('Invalid image URL').optional().nullable(),
     aliases: z.array(z.string().trim()).optional().default([]),
     modifiers: z.array(z.string().trim()).optional().default([]),
     isAvailable: z.boolean().optional().default(true),
@@ -26,6 +27,7 @@ const updateMenuItemSchema = z.object({
       .max(100, 'Name must be less than 100 characters')
       .optional(),
     price: z.number().int('Price must be an integer').min(0, 'Price must be positive').optional(),
+    imageUrl: z.string().url('Invalid image URL').optional().nullable(),
     aliases: z.array(z.string().trim()).optional(),
     modifiers: z.array(z.string().trim()).optional(),
     isAvailable: z.boolean().optional(),
