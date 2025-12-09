@@ -1,6 +1,7 @@
 const express = require('express');
 const cors = require('cors');
 const helmet = require('helmet');
+const cookieParser = require('cookie-parser');
 const env = require('./config/env');
 const errorHandler = require('./middleware/errorHandler');
 const { generalLimiter } = require('./middleware/rateLimit');
@@ -15,6 +16,7 @@ if (env.isProd) {
 
 // Security middleware
 app.use(helmet());
+app.use(cookieParser());
 app.use(
   cors({
     origin(origin, callback) {

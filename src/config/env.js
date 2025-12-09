@@ -36,7 +36,22 @@ const env = {
   },
 
   isDev: process.env.NODE_ENV === 'development',
-  isProd: process.env.NODE_ENV === 'production'
+  isProd: process.env.NODE_ENV === 'production',
+
+  // Cookie konfiguracija - razlicita za dev i prod
+  cookie: {
+    name: 'heytable_token',
+    maxAge: 7 * 24 * 60 * 60 * 1000, // 7 dana
+    get options() {
+      const isProd = process.env.NODE_ENV === 'production';
+      return {
+        httpOnly: true,
+        secure: isProd, // HTTPS samo u produkciji
+        sameSite: isProd ? 'strict' : 'lax', // lax za cross-port lokalno
+        path: '/'
+      };
+    }
+  }
 };
 
 // Validacija obaveznih varijabli

@@ -29,6 +29,9 @@ router.get('/verify-token/:token', validate(verifyTokenSchema), authController.v
 // Login
 router.post('/login', authLimiter, validate(loginSchema), authController.login);
 
+// Logout
+router.post('/logout', authController.logout);
+
 // Trenutni korisnik
 router.get('/me', authenticate, authController.me);
 

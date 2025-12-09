@@ -4,13 +4,21 @@ const env = require('../config/env');
 
 const authenticate = (req, res, next) => {
   try {
-    const authHeader = req.headers.authorization;
+    // Pokusaj da nadje token iz cookie-ja PRVO, zatim iz Authorization headera
+    let token = req.cookies?.[env.cookie.name];
 
-    if (!authHeader || !authHeader.startsWith('Bearer ')) {
+    // Fallback na Authorization header (za API klijente)
+    if (!token) {
+      const authHeader = req.headers.authorization;
+      if (authHeader && authHeader.startsWith('Bearer ')) {
+        token = authHeader.split(' ')[1];
+      }
+    }
+
+    if (!token) {
       throw AppError.unauthorized('No token provided');
     }
 
-    const token = authHeader.split(' ')[1];
     const decoded = jwt.verify(token, env.jwt.secret);
 
     req.user = {
