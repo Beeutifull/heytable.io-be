@@ -1,9 +1,10 @@
 const prisma = require('../config/database');
 
 const menuRepository = {
-  async findAllByRestaurant(restaurantId) {
+  async findAllByRestaurant(restaurantId, includeCategory = false) {
     return prisma.menuItem.findMany({
       where: { restaurantId },
+      include: includeCategory ? { category: true } : undefined,
       orderBy: [{ sortOrder: 'asc' }, { name: 'asc' }]
     });
   },

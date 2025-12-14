@@ -27,11 +27,53 @@ const publicController = {
       throw AppError.badRequest('Restaurant is not active');
     }
 
-    // Dohvati meni
-    const menuItems = await menuRepository.findAllByRestaurant(table.restaurantId);
+    // Dohvati meni sa kategorijama
+    const menuItems = await menuRepository.findAllByRestaurant(table.restaurantId, true);
 
     // Filtriraj samo dostupne stavke
     const availableItems = menuItems.filter((item) => item.isAvailable);
+
+    // Grupiši stavke po kategorijama
+    const categoriesMap = new Map();
+    const uncategorizedItems = [];
+
+    for (const item of availableItems) {
+      const itemData = {
+        id: item.id,
+        name: item.name,
+        price: item.price,
+        imageUrl: item.imageUrl,
+        aliases: item.aliases,
+        modifiers: item.modifiers
+      };
+
+      if (item.category) {
+        if (!categoriesMap.has(item.category.id)) {
+          categoriesMap.set(item.category.id, {
+            id: item.category.id,
+            name: item.category.name,
+            sortOrder: item.category.sortOrder,
+            items: []
+          });
+        }
+        categoriesMap.get(item.category.id).items.push(itemData);
+      } else {
+        uncategorizedItems.push(itemData);
+      }
+    }
+
+    // Sortiraj kategorije po sortOrder
+    const categories = Array.from(categoriesMap.values()).sort((a, b) => a.sortOrder - b.sortOrder);
+
+    // Dodaj nekategorisane stavke na kraj ako postoje
+    if (uncategorizedItems.length > 0) {
+      categories.push({
+        id: null,
+        name: 'Ostalo',
+        sortOrder: 999,
+        items: uncategorizedItems
+      });
+    }
 
     return success(res, {
       table: {
@@ -42,10 +84,13 @@ const publicController = {
         name: table.restaurant.name,
         slug: table.restaurant.slug
       },
+      categories,
+      // Flat lista za GPT parsiranje (backwards compatible)
       menu: availableItems.map((item) => ({
         id: item.id,
         name: item.name,
         price: item.price,
+        imageUrl: item.imageUrl,
         aliases: item.aliases,
         modifiers: item.modifiers
       }))
