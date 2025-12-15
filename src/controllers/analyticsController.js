@@ -46,6 +46,42 @@ const analyticsController = {
   getTableStats: asyncHandler(async (req, res) => {
     const data = await analyticsService.getTableStats(req.user.restaurantId, req.query);
     return success(res, data);
+  }),
+
+  /**
+   * GET /api/analytics/cancellation
+   * Get cancellation rate statistics
+   */
+  getCancellationStats: asyncHandler(async (req, res) => {
+    const data = await analyticsService.getCancellationStats(req.user.restaurantId, req.query);
+    return success(res, data);
+  }),
+
+  /**
+   * GET /api/analytics/prep-time
+   * Get average preparation time
+   */
+  getAvgPrepTime: asyncHandler(async (req, res) => {
+    const data = await analyticsService.getAvgPrepTime(req.user.restaurantId, req.query);
+    return success(res, data);
+  }),
+
+  /**
+   * GET /api/analytics/busiest-days
+   * Get busiest days of the week
+   */
+  getBusiestDays: asyncHandler(async (req, res) => {
+    const data = await analyticsService.getBusiestDays(req.user.restaurantId, req.query);
+    return success(res, data);
+  }),
+
+  /**
+   * GET /api/analytics/category-revenue
+   * Get revenue breakdown by category
+   */
+  getCategoryRevenue: asyncHandler(async (req, res) => {
+    const data = await analyticsService.getCategoryRevenue(req.user.restaurantId, req.query);
+    return success(res, data);
   })
 };
 

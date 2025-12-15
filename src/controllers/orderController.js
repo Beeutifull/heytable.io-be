@@ -18,7 +18,10 @@ const orderController = {
 
     // Emituj WebSocket event
     const io = req.app.get('io');
+    // Za dashboard (konobare)
     io.to(`restaurant:${req.user.restaurantId}`).emit('order:updated', order);
+    // Za gosta koji prati svoju narudžbinu
+    io.to(`order:${order.id}`).emit('order:updated', order);
 
     return success(res, order);
   }),

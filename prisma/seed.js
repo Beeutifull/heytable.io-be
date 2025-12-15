@@ -262,6 +262,7 @@ function generateOrder(menuItems, tables, daysAgo, hourOfDay, isVoice = false) {
     items.push({
       id: item.id,
       name: item.name,
+      categoryId: item.categoryId,
       quantity,
       price: item.price,
       note
@@ -274,22 +275,28 @@ function generateOrder(menuItems, tables, daysAgo, hourOfDay, isVoice = false) {
   date.setDate(date.getDate() - daysAgo);
   date.setHours(hourOfDay, randomInt(0, 59), randomInt(0, 59), 0);
 
-  // Status - starije narudžbine su completed
+  // Status - starije narudžbine su completed, ~5% cancelled
   let status = 'completed';
   let confirmedAt = null;
   let completedAt = null;
 
-  if (daysAgo === 0) {
+  // ~5% narudžbina su otkazane (za cancellation rate metriku)
+  if (Math.random() < 0.05) {
+    status = 'cancelled';
+  } else if (daysAgo === 0) {
     // Današnje narudžbine - mix statusa
     const statuses = ['pending', 'confirmed', 'preparing', 'completed'];
     status = randomChoice(statuses);
   }
 
-  if (status !== 'pending') {
+  if (status !== 'pending' && status !== 'cancelled') {
     confirmedAt = new Date(date.getTime() + randomInt(1, 5) * 60000);
   }
   if (status === 'completed') {
-    completedAt = new Date(date.getTime() + randomInt(10, 30) * 60000);
+    // Prep time: 10-30 min za hranu, 5-15 min za piće
+    const hasFood = items.some((i) => i.price > 300);
+    const prepTime = hasFood ? randomInt(10, 30) : randomInt(5, 15);
+    completedAt = new Date(confirmedAt.getTime() + prepTime * 60000);
   }
 
   // Voice transcript - simuliraj glasovnu narudžbinu

@@ -16,14 +16,15 @@ Ovaj dokument opisuje kako je aplikacija deploy-ovana na Hetzner server sa Cooli
 
 ---
 
-## URL-ovi
+## URL-ovi (Produkcija)
 
 | Servis | URL |
 |--------|-----|
 | **Coolify Dashboard** | http://46.224.108.82:8000 |
-| **Frontend** | http://okwg8ckswo048wkk8g4scww4.46.224.108.82.sslip.io |
-| **Backend API** | http://b4kwgcs0gs40k4g84g8o0so8.46.224.108.82.sslip.io |
-| **Backend Health** | http://b4kwgcs0gs40k4g84g8o0so8.46.224.108.82.sslip.io/api/health |
+| **Landing** | https://heytable.io |
+| **Frontend** | https://app.heytable.io |
+| **Backend API** | https://api.heytable.io |
+| **Backend Health** | https://api.heytable.io/api/health |
 
 ---
 
@@ -99,8 +100,8 @@ DATABASE_URL=postgresql://postgres:PASSWORD@mck84k0ccscwk0kwskssso84:5432/heytab
 JWT_SECRET=<secure-random-string>
 JWT_EXPIRES_IN=7d
 OPENAI_API_KEY=<your-openai-api-key>
-FRONTEND_URL=http://okwg8ckswo048wkk8g4scww4.46.224.108.82.sslip.io
-APP_URL=http://b4kwgcs0gs40k4g84g8o0so8.46.224.108.82.sslip.io
+FRONTEND_URL=https://app.heytable.io
+APP_URL=https://app.heytable.io
 ```
 
 **Generisanje JWT_SECRET:**
@@ -122,7 +123,7 @@ openssl rand -base64 48
 ### Environment Variables
 
 ```env
-VITE_API_URL=http://b4kwgcs0gs40k4g84g8o0so8.46.224.108.82.sslip.io/api
+VITE_API_URL=https://api.heytable.io/api
 ```
 
 **VAŽNO:** `VITE_` varijable su build-time, mora se uraditi **Redeploy** (ne samo Restart) kada se promene.

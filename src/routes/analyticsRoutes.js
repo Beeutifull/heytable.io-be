@@ -8,7 +8,11 @@ const {
   topItemsSchema,
   hourlySchema,
   voiceStatsSchema,
-  tableStatsSchema
+  tableStatsSchema,
+  cancellationSchema,
+  prepTimeSchema,
+  busiestDaysSchema,
+  categoryRevenueSchema
 } = require('../validators/analyticsValidator');
 
 // Sve rute zahtevaju autentifikaciju
@@ -28,5 +32,21 @@ router.get('/voice-stats', validate(voiceStatsSchema), analyticsController.getVo
 
 // Statistika po stolovima
 router.get('/tables', validate(tableStatsSchema), analyticsController.getTableStats);
+
+// Stopa otkazivanja
+router.get('/cancellation', validate(cancellationSchema), analyticsController.getCancellationStats);
+
+// Prosečno vreme pripreme
+router.get('/prep-time', validate(prepTimeSchema), analyticsController.getAvgPrepTime);
+
+// Najprometniji dani
+router.get('/busiest-days', validate(busiestDaysSchema), analyticsController.getBusiestDays);
+
+// Promet po kategorijama
+router.get(
+  '/category-revenue',
+  validate(categoryRevenueSchema),
+  analyticsController.getCategoryRevenue
+);
 
 module.exports = router;

@@ -256,6 +256,167 @@ const analyticsService = {
     return {
       tables: sorted
     };
+  },
+
+  /**
+   * Get cancellation rate statistics
+   */
+  async getCancellationStats(restaurantId, { period }) {
+    const dates = getPeriodDates(period);
+
+    const [current, previous] = await Promise.all([
+      analyticsRepository.getCancellationStats(restaurantId, dates.start, dates.end),
+      analyticsRepository.getCancellationStats(restaurantId, dates.previousStart, dates.previousEnd)
+    ]);
+
+    const currentRate = current.total > 0 ? (current.cancelled / current.total) * 100 : 0;
+    const previousRate = previous.total > 0 ? (previous.cancelled / previous.total) * 100 : 0;
+
+    return {
+      cancelled: current.cancelled,
+      total: current.total,
+      rate: Math.round(currentRate * 10) / 10,
+      previousRate: Math.round(previousRate * 10) / 10,
+      changePercent: calcPercentChange(currentRate, previousRate)
+    };
+  },
+
+  /**
+   * Get average preparation time (confirmedAt to completedAt)
+   */
+  async getAvgPrepTime(restaurantId, { period }) {
+    const dates = getPeriodDates(period);
+
+    const [currentOrders, previousOrders] = await Promise.all([
+      analyticsRepository.getAvgPrepTime(restaurantId, dates.start, dates.end),
+      analyticsRepository.getAvgPrepTime(restaurantId, dates.previousStart, dates.previousEnd)
+    ]);
+
+    const calcAvgTime = (orders) => {
+      if (orders.length === 0) {
+        return 0;
+      }
+      const totalMinutes = orders.reduce((sum, order) => {
+        const diff = new Date(order.completedAt) - new Date(order.confirmedAt);
+        return sum + diff / 60000; // Convert to minutes
+      }, 0);
+      return Math.round(totalMinutes / orders.length);
+    };
+
+    const currentAvg = calcAvgTime(currentOrders);
+    const previousAvg = calcAvgTime(previousOrders);
+
+    return {
+      avgMinutes: currentAvg,
+      previousAvgMinutes: previousAvg,
+      changePercent: calcPercentChange(currentAvg, previousAvg),
+      ordersCount: currentOrders.length
+    };
+  },
+
+  /**
+   * Get busiest days of the week
+   */
+  async getBusiestDays(restaurantId, { period }) {
+    const dates = getPeriodDates(period);
+
+    const dailyData = await analyticsRepository.getDailyDistribution(
+      restaurantId,
+      dates.start,
+      dates.end
+    );
+
+    const dayNames = ['Nedelja', 'Ponedeljak', 'Utorak', 'Sreda', 'Četvrtak', 'Petak', 'Subota'];
+
+    // Fill in missing days with zeros
+    const days = [];
+    for (let d = 0; d <= 6; d++) {
+      const found = dailyData.find((item) => item.day_of_week === d);
+      days.push({
+        dayOfWeek: d,
+        dayName: dayNames[d],
+        count: found ? found.count : 0,
+        revenue: found ? found.revenue : 0
+      });
+    }
+
+    // Find busiest day
+    let busiestDay = days[0];
+    for (const day of days) {
+      if (day.count > busiestDay.count) {
+        busiestDay = day;
+      }
+    }
+
+    return {
+      days,
+      busiestDay: busiestDay.dayName,
+      busiestDayCount: busiestDay.count
+    };
+  },
+
+  /**
+   * Get revenue by category
+   */
+  async getCategoryRevenue(restaurantId, { period }) {
+    const dates = getPeriodDates(period);
+
+    const orders = await analyticsRepository.getOrdersWithItems(
+      restaurantId,
+      dates.start,
+      dates.end
+    );
+
+    // Get all categories for this restaurant
+    const prisma = require('../config/database');
+    const categories = await prisma.category.findMany({
+      where: { restaurantId },
+      select: { id: true, name: true }
+    });
+
+    const categoryMap = new Map(categories.map((c) => [c.id, c.name]));
+
+    // Aggregate revenue by category
+    const categoryRevenue = {};
+    let totalRevenue = 0;
+
+    for (const order of orders) {
+      if (!Array.isArray(order.items)) {
+        continue;
+      }
+
+      for (const item of order.items) {
+        const categoryId = item.categoryId || 'uncategorized';
+        const categoryName = categoryMap.get(categoryId) || 'Bez kategorije';
+        const itemRevenue = (item.price || 0) * (item.quantity || 1);
+
+        if (!categoryRevenue[categoryId]) {
+          categoryRevenue[categoryId] = {
+            categoryId,
+            categoryName,
+            revenue: 0,
+            itemCount: 0
+          };
+        }
+
+        categoryRevenue[categoryId].revenue += itemRevenue;
+        categoryRevenue[categoryId].itemCount += item.quantity || 1;
+        totalRevenue += itemRevenue;
+      }
+    }
+
+    // Convert to array and calculate percentages
+    const result = Object.values(categoryRevenue)
+      .map((cat) => ({
+        ...cat,
+        percent: totalRevenue > 0 ? Math.round((cat.revenue / totalRevenue) * 100 * 10) / 10 : 0
+      }))
+      .sort((a, b) => b.revenue - a.revenue);
+
+    return {
+      categories: result,
+      totalRevenue
+    };
   }
 };
 

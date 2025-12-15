@@ -60,10 +60,46 @@ const tableStatsSchema = z.object({
   params: z.object({}).optional()
 });
 
+const cancellationSchema = z.object({
+  body: z.object({}).optional(),
+  query: z.object({
+    period: periodEnum.default('month')
+  }),
+  params: z.object({}).optional()
+});
+
+const prepTimeSchema = z.object({
+  body: z.object({}).optional(),
+  query: z.object({
+    period: periodEnum.default('month')
+  }),
+  params: z.object({}).optional()
+});
+
+const busiestDaysSchema = z.object({
+  body: z.object({}).optional(),
+  query: z.object({
+    period: periodEnum.default('month')
+  }),
+  params: z.object({}).optional()
+});
+
+const categoryRevenueSchema = z.object({
+  body: z.object({}).optional(),
+  query: z.object({
+    period: periodEnum.default('month')
+  }),
+  params: z.object({}).optional()
+});
+
 module.exports = {
   summarySchema,
   topItemsSchema,
   hourlySchema,
   voiceStatsSchema,
-  tableStatsSchema
+  tableStatsSchema,
+  cancellationSchema,
+  prepTimeSchema,
+  busiestDaysSchema,
+  categoryRevenueSchema
 };

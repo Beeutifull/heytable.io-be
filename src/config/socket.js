@@ -14,10 +14,16 @@ const initializeSocket = (httpServer) => {
   io.on('connection', (socket) => {
     logger.info(`Socket connected: ${socket.id}`);
 
-    // Prijava na sobu restorana
+    // Prijava na sobu restorana (za dashboard/konobare)
     socket.on('join:restaurant', (restaurantId) => {
       socket.join(`restaurant:${restaurantId}`);
       logger.info(`Socket ${socket.id} joined restaurant:${restaurantId}`);
+    });
+
+    // Prijava na sobu narudžbine (za goste - praćenje statusa)
+    socket.on('join:order', (orderId) => {
+      socket.join(`order:${orderId}`);
+      logger.info(`Socket ${socket.id} joined order:${orderId}`);
     });
 
     socket.on('disconnect', () => {
